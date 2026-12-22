@@ -1,0 +1,12 @@
+{
+  "name": "振込精算表",
+  "short_name": "振込精算表",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#22395c",
+  "theme_color": "#22395c",
+  "icons": [
+    { "src": "icon-yen-v2.png", "sizes": "360x360", "type": "image/png" }
+  ]
+}
