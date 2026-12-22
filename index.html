@@ -594,6 +594,12 @@
       navigator.storage.persist();
     }
   }catch(e){}
+
+  try{
+    if ("serviceWorker" in navigator){
+      navigator.serviceWorker.register("sw.js");
+    }
+  }catch(e){}
 })();
 </script>
 </body>
