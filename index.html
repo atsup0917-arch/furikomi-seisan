@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>振込精算表</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="振込精算表">
+<meta name="theme-color" content="#22395c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+  :root{
+    --paper:#eef1ef;
+    --surface:#ffffff;
+    --surface-2:#f5f7f5;
+    --ink:#1c2521;
+    --ink-soft:#5c6660;
+    --line:#ccd3cd;
+    --line-soft:#dde2dd;
+    --navy:#22395c;
+    --navy-soft:#49628a;
+    --hanko:#a23b3b;
+    --hanko-ghost:rgba(162,59,59,0.12);
+    --gold:#8a6a2f;
+    --warn:#b4522e;
+    --warn-bg:rgba(180,82,46,0.1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#14181a;
+      --surface:#1c2325;
+      --surface-2:#20282a;
+      --ink:#e7ebe8;
+      --ink-soft:#9aa6a0;
+      --line:#38403f;
+      --line-soft:#2c3433;
+      --navy:#8aa9d1;
+      --navy-soft:#5d7fa6;
+      --hanko:#dd9292;
+      --hanko-ghost:rgba(221,146,146,0.14);
+      --gold:#c9ab6e;
+      --warn:#e3906f;
+      --warn-bg:rgba(227,144,111,0.14);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#14181a;
+    --surface:#1c2325;
+    --surface-2:#20282a;
+    --ink:#e7ebe8;
+    --ink-soft:#9aa6a0;
+    --line:#38403f;
+    --line-soft:#2c3433;
+    --navy:#8aa9d1;
+    --navy-soft:#5d7fa6;
+    --hanko:#dd9292;
+    --hanko-ghost:rgba(221,146,146,0.14);
+    --gold:#c9ab6e;
+    --warn:#e3906f;
+    --warn-bg:rgba(227,144,111,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:36px 16px 60px;
+  }
+  .sheet{
+    width:100%;
+    max-width:560px;
+  }
+
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:18px;
+    padding:0 4px;
+  }
+  .masthead h1{
+    font-family:"Shippori Mincho", serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:.04em;
+    margin:0;
+    color:var(--ink);
+  }
+  .masthead .today{
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:4px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+    overflow:hidden;
+  }
+
+  .stage-label{
+    font-family:"Shippori Mincho", serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.14em;
+    color:var(--navy);
+    background:var(--surface-2);
+    padding:9px 18px;
+    border-bottom:1px solid var(--line-soft);
+    border-top:1px solid var(--line-soft);
+  }
+  .stage-label:first-child{border-top:none;}
+
+  .row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:13px 18px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .row:last-child{border-bottom:none;}
+  .row .label{
+    flex:1;
+    font-size:14px;
+    color:var(--ink);
+    line-height:1.4;
+  }
+  .row .label .tag{
+    display:inline-block;
+    font-size:10px;
+    letter-spacing:.06em;
+    color:var(--gold);
+    border:1px solid currentColor;
+    border-radius:2px;
+    padding:1px 5px;
+    margin-left:7px;
+    vertical-align:1px;
+    opacity:.85;
+  }
+  .row .label .tag.variant{
+    color:var(--ink-soft);
+  }
+  .icon{
+    display:inline-block;
+    margin-right:7px;
+    font-size:1.05em;
+    filter:saturate(.9);
+  }
+  .row .sign{
+    width:14px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:15px;
+    flex-shrink:0;
+  }
+  .amount-field{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    flex-shrink:0;
+  }
+  .amount-field .yen{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .amount-field input{
+    width:118px;
+    text-align:right;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size:16px;
+    font-weight:500;
+    color:var(--ink);
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:6px 8px;
+  }
+  .amount-field input:focus{
+    outline:none;
+    border-color:var(--navy-soft);
+    background:var(--surface);
+  }
+  .amount-field .unit{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  .subtotal{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 18px;
+    background:var(--surface-2);
+    border-bottom:1px solid var(--line);
+  }
+  .subtotal .label{
+    flex:1;
+    font-family:"Shippori Mincho", serif;
+    font-size:14px;
+    font-weight:600;
+    color:var(--navy);
+  }
+  .subtotal .value{
+    font-size:19px;
+    font-weight:700;
+    font-variant-numeric: tabular-nums;
+    color:var(--navy);
+  }
+  .subtotal .value.warn{ color:var(--warn); }
+
+  .arrow-link{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 18px;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:.04em;
+  }
+  .arrow-link .arrow{
+    color:var(--navy-soft);
+    font-size:14px;
+  }
+  .arrow-link .line{
+    flex:1;
+    height:1px;
+    background:repeating-linear-gradient(to right, var(--line) 0 4px, transparent 4px 8px);
+  }
+
+  .final{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:22px 18px 24px;
+    background:var(--surface);
+  }
+  .final .label{
+    flex:1;
+  }
+  .final .label .top{
+    font-family:"Shippori Mincho", serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .final .label .sub{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+  .final .value{
+    font-size:30px;
+    font-weight:900;
+    font-variant-numeric: tabular-nums;
+    color:var(--hanko);
+    white-space:nowrap;
+  }
+  .final .value.warn{ color:var(--warn); }
+  .final .value .yen-mark{
+    font-size:16px;
+    font-weight:500;
+    margin-right:2px;
+  }
+
+  .stamp{
+    position:absolute;
+    top:10px;
+    right:18px;
+    width:34px;
+    height:34px;
+    border:1.6px solid var(--hanko);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:"Shippori Mincho", serif;
+    font-size:14px;
+    font-weight:800;
+    color:var(--hanko);
+    background:var(--hanko-ghost);
+    transform:rotate(-8deg);
+    letter-spacing:0;
+  }
+
+  .warn-note{
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    margin:0 18px 20px;
+    padding:10px 12px;
+    background:var(--warn-bg);
+    border:1px solid var(--warn);
+    border-radius:4px;
+    color:var(--warn);
+    font-size:12.5px;
+    line-height:1.5;
+  }
+  .warn-note[hidden]{display:none;}
+
+  .foot-note{
+    margin-top:16px;
+    padding:0 6px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
+
+  @media (max-width:420px){
+    .amount-field input{ width:92px; font-size:15px; }
+    .final .value{ font-size:25px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="masthead">
+    <h1><span class="icon">🏦</span>振込精算表</h1>
+    <span class="today" id="today"></span>
+  </div>
+
+  <div class="ledger">
+    <div class="stage-label"><span class="icon">🏧</span>へきしん　入金</div>
+    <div class="row">
+      <div class="label"><span class="icon">💰</span>給料振込額</div>
+      <div class="sign">&nbsp;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="salary" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="stage-label"><span class="icon">📌</span>固定引き落とし</div>
+    <div class="row">
+      <div class="label"><span class="icon">🏠</span>住宅ローン<span class="tag">固定</span></div>
+      <div class="sign">&minus;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="loan" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">🚗</span>駐車場代<span class="tag">固定</span></div>
+      <div class="sign">&minus;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="parking" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">🏢</span>管理費<span class="tag">固定</span></div>
+      <div class="sign">&minus;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="mgmt" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="subtotal">
+      <div class="label"><span class="icon">💴</span>へきしんから引き出せる額</div>
+      <div class="value" id="withdrawable">¥0</div>
+    </div>
+
+    <div class="arrow-link">
+      <span>窓口・ATMで引き出し</span>
+      <span class="line"></span>
+      <span class="arrow">&#8595;</span>
+    </div>
+
+    <div class="stage-label"><span class="icon">🏦</span>愛知銀行へ振り込む内訳（必ず支払う分）</div>
+    <div class="row">
+      <div class="label"><span class="icon">📈</span>積立NISA</div>
+      <div class="sign">&nbsp;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="nisa" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">💳</span>クレジット支払い①<span class="tag variant">変動</span></div>
+      <div class="sign">&#43;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="credit1" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">💳</span>クレジット支払い②<span class="tag variant">変動</span></div>
+      <div class="sign">&#43;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="credit2" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">🛡️</span>保険料</div>
+      <div class="sign">&#43;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="insurance" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+    <div class="row">
+      <div class="label"><span class="icon">📎</span>他</div>
+      <div class="sign">&#43;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="other" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="subtotal">
+      <div class="label"><span class="icon">🏦</span>愛知銀行へ振り込む額</div>
+      <div class="value" id="toAichi">¥0</div>
+    </div>
+
+    <div class="arrow-link">
+      <span>愛知銀行へ振込</span>
+      <span class="line"></span>
+      <span class="arrow">&#8595;</span>
+    </div>
+
+    <div class="subtotal">
+      <div class="label"><span class="icon">👛</span>手元に残る額</div>
+      <div class="value" id="remaining">¥0</div>
+    </div>
+
+    <div class="stage-label"><span class="icon">🛒</span>生活費を確保</div>
+    <div class="row">
+      <div class="label"><span class="icon">🍙</span>今回の生活費</div>
+      <div class="sign">&minus;</div>
+      <div class="amount-field">
+        <span class="yen">¥</span>
+        <input id="living" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="arrow-link">
+      <span>生活費を確保した残り</span>
+      <span class="line"></span>
+      <span class="arrow">&#8595;</span>
+    </div>
+
+    <div class="warn-note" id="warnNote" hidden></div>
+
+    <div class="final">
+      <div class="label">
+        <div class="top"><span class="icon">💸</span>自由なお金</div>
+        <div class="sub">生活費も確保したうえで自由に使える額</div>
+      </div>
+      <div class="value" id="freeMoney"><span class="yen-mark">¥</span>0</div>
+      <div class="stamp" id="stamp">済</div>
+    </div>
+  </div>
+
+  <div class="foot-note">住宅ローン・駐車場代・管理費・積立NISA・保険料・他は入力すると自動で記憶され、次回も表示されます。クレジット①②・生活費は金額が変わるため毎回入力してください（記憶されません）。</div>
+</div>
+
+<script>
+(function(){
+  var STORE_KEY = "furikomi-seisan-v2";
+  var fields = ["salary","loan","parking","mgmt","nisa","credit1","credit2","insurance","other","living"];
+  var remembered = ["loan","parking","mgmt","nisa","insurance","other"];
+  var els = {};
+  fields.forEach(function(id){ els[id] = document.getElementById(id); });
+
+  var todayEl = document.getElementById("today");
+  var now = new Date();
+  todayEl.textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日";
+
+  function toHalfWidth(str){
+    return str.replace(/[０-９．，]/g, function(ch){
+      if (ch === "．") return ".";
+      if (ch === "，") return ",";
+      return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    });
+  }
+  function parseNum(raw){
+    if (!raw) return 0;
+    var s = toHalfWidth(String(raw)).replace(/,/g, "").replace(/[^0-9.\-]/g, "");
+    var n = Number(s);
+    return isNaN(n) ? 0 : n;
+  }
+  function fmt(n){
+    return "¥" + Math.round(n).toLocaleString("ja-JP");
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      remembered.forEach(function(id){
+        if (data[id] != null) els[id].value = data[id];
+      });
+    }catch(e){}
+  }
+  function save(){
+    try{
+      var data = {};
+      remembered.forEach(function(id){ data[id] = els[id].value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    }catch(e){}
+  }
+
+  function recalc(){
+    var salary = parseNum(els.salary.value);
+    var loan = parseNum(els.loan.value);
+    var parking = parseNum(els.parking.value);
+    var mgmt = parseNum(els.mgmt.value);
+    var nisa = parseNum(els.nisa.value);
+    var credit1 = parseNum(els.credit1.value);
+    var credit2 = parseNum(els.credit2.value);
+    var insurance = parseNum(els.insurance.value);
+    var other = parseNum(els.other.value);
+    var living = parseNum(els.living.value);
+
+    var fixedTotal = loan + parking + mgmt;
+    var withdrawable = salary - fixedTotal;
+    var aichiTotal = nisa + credit1 + credit2 + insurance + other;
+    var remaining = withdrawable - aichiTotal;
+    var freeMoney = remaining - living;
+
+    var withdrawableEl = document.getElementById("withdrawable");
+    withdrawableEl.textContent = fmt(withdrawable);
+    withdrawableEl.classList.toggle("warn", withdrawable < 0);
+
+    var toAichiEl = document.getElementById("toAichi");
+    toAichiEl.textContent = fmt(aichiTotal);
+
+    var remainingEl = document.getElementById("remaining");
+    remainingEl.textContent = fmt(remaining);
+    remainingEl.classList.toggle("warn", remaining < 0);
+
+    var freeMoneyEl = document.getElementById("freeMoney");
+    freeMoneyEl.innerHTML = '<span class="yen-mark">¥</span>' + Math.round(freeMoney).toLocaleString("ja-JP");
+    freeMoneyEl.classList.toggle("warn", freeMoney < 0);
+
+    var stamp = document.getElementById("stamp");
+    var warnNote = document.getElementById("warnNote");
+    var hasInput = salary > 0 || aichiTotal > 0 || fixedTotal > 0 || living > 0;
+
+    if (!hasInput){
+      stamp.style.display = "none";
+      warnNote.hidden = true;
+    } else if (withdrawable < 0){
+      stamp.style.display = "none";
+      warnNote.hidden = false;
+      warnNote.textContent = "給料より固定引き落とし（住宅ローン・駐車場代・管理費）の合計が多く、へきしんから引き出せません。";
+    } else if (remaining < 0){
+      stamp.style.display = "none";
+      warnNote.hidden = false;
+      warnNote.textContent = "愛知銀行への振込合計（積立NISA・クレジット・保険料・他）が引き出せる額を超えています。";
+    } else if (freeMoney < 0){
+      stamp.style.display = "none";
+      warnNote.hidden = false;
+      warnNote.textContent = "生活費が手元に残る額を超えています。自由なお金がマイナスになります。";
+    } else {
+      stamp.style.display = "flex";
+      warnNote.hidden = true;
+    }
+  }
+
+  fields.forEach(function(id){
+    els[id].addEventListener("input", function(){
+      recalc();
+      if (remembered.indexOf(id) !== -1) save();
+    });
+    els[id].addEventListener("blur", function(){
+      var n = parseNum(els[id].value);
+      els[id].value = n ? n.toLocaleString("ja-JP") : "";
+    });
+  });
+
+  load();
+  recalc();
+})();
+</script>
+</body>
+</html>
